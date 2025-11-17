@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mustang Math Adventure – Custom Avatars</title>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', sans-serif;
+      background: linear-gradient(#40e0d0, #000000); /* turquoise to black */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: #ffffff;
+    }
+    .game-box {
+      background: #000000;
+      padding: 25px;
+      border-radius: 25px;
+      width: 450px;
+      text-align: center;
+      border: 6px solid #40e0d0; /* turquoise border */
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 30px;
+      color: #40e0d0;
+      font-weight: bold;
+    }
+    #character {
+      font-size: 80px;
+      animation: bounce 1s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    #problem {
+      font-size: 36px;
+      margin: 20px 0;
+      font-weight: bold;
+      color: #ffffff;
+    }
+    input {
+      font-size: 24px;
+      padding: 10px;
+      width: 150px;
+      border-radius: 10px;
+      border: 2px solid #40e0d0;
+      text-align: center;
+      background-color: #ffffff;
+      color: #000000;
+    }
+    button {
+      margin-top: 15px;
+      padding: 12px 28px;
+      background: #40e0d0;
+      border: none;
+      border-radius: 12px;
+      color: black;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    #result {
+      font-size: 24px;
+      height: 30px;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    #score, #level, #boss {
+      font-size: 20px;
+      margin: 8px;
+      font-weight: bold;
+      color: #40e0d0;
+    }
+    .avatar-select {
+      margin-bottom: 15px;
+    }
+    @keyframes fall { to { transform: translateY(110vh); } }
+  </style>
+</head>
+<body>
+  <div class="game-box">
+    <h1>🐴 Mustang Math Adventure 🐴</h1>
+    <div class="avatar-select">
+      Choose your avatar: 
+      <select id="avatarSelector" onchange="changeAvatar()">
+        <option value="🐎">🐎 Mustang</option>
+        <option value="🦄">🦄 Unicorn</option>
+        <option value="🐯">🐯 Tiger</option>
+        <option value="🐶">🐶 Dog</option>
+      </select>
+    </div>
+    <div id="character">🐎</div>
+    <div id="level">Level: 1</div>
+    <div id="boss"></div>
+    <div id="score">Score: 0</div>
+
+    <div id="problem"></div>
+    <input type="number" id="answer" placeholder="Your answer" />
+    <br>
+    <button onclick="checkAnswer()">Submit</button>
+    <div id="result"></div>
+  </div>
+
+  <audio id="correctSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_7acfb7d2ac.mp3"></audio>
+  <audio id="wrongSound" src="https://cdn.pixabay.com/audio/2022/03/15/audio_2b6bdaca40.mp3"></audio>
+  <audio id="bossSound" src="https://cdn.pixabay.com/audio/2021/12/21/audio_f238b6f62a.mp3"></audio>
+
+  <script>
+    let num1, num2, level = 1, score = 0;
+    let isBoss = false;
+    const bossDisplay = document.getElementById('boss');
+    const character = document.getElementById('character');
+
+    function changeAvatar() {
+      const selected = document.getElementById('avatarSelector').value;
+      character.textContent = selected;
+    }
+
+    function newProblem() {
+      if (isBoss) {
+        bossDisplay.textContent = "🔥 BOSS LEVEL! Mustang Race Challenge! 🔥";
+        character.textContent = '🐎🔥';
+        num1 = Math.floor(Math.random() * 12) + 5;
+        num2 = Math.floor(Math.random() * 12) + 5;
+      } else {
+        bossDisplay.textContent = "";
+        num1 = Math.floor(Math.random() * (5 + level * 2));
+        num2 = Math.floor(Math.random() * (5 + level * 2));
+      }
+      document.getElementById("problem").textContent = `${num1} × ${num2} = ?`;
+      document.getElementById("answer").value = "";
+      document.getElementById("result").textContent = "";
+    }
+
+    function levelUp() {
+      level++;
+      document.getElementById('level').textContent = `Level: ${level}`;
+      createConfetti();
+      if (level % 3 === 0) startBossLevel();
+    }
+
+    function startBossLevel() {
+      isBoss = true;
+      document.getElementById('bossSound').play();
+    }
+
+    function endBossLevel() {
+      isBoss = false;
+      bossDisplay.textContent = "";
+      changeAvatar();
+    }
+
+    function checkAnswer() {
+      const userAnswer = parseInt(document.getElementById("answer").value);
+      const result = document.getElementById("result");
+
+      if (userAnswer === num1 * num2) {
+        score++;
+        document.getElementById('score').textContent = `Score: ${score}`;
+        result.textContent = "Correct! 🎉";
+        result.style.color = "#40e0d0";
+        document.getElementById('correctSound').play();
+
+        if (isBoss && score % 3 === 0) {
+          alert("🏆 You defeated the Mustang Boss! Level Up!");
+          endBossLevel();
+          levelUp();
+        } else if (!isBoss && score % 5 === 0) {
+          levelUp();
+        }
+        newProblem();
+      } else {
+        result.textContent = "Try again! ❌";
+        result.style.color = "#ff6666";
+        document.getElementById('wrongSound').play();
+      }
+    }
+
+    function createConfetti() {
+      for (let i = 0; i < 25; i++) {
+        let confetti = document.createElement('div');
+        confetti.textContent = '⭐';
+        confetti.style.position = 'fixed';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.top = '-10px';
+        confetti.style.fontSize = '28px';
+        confetti.style.animation = `fall ${1 + Math.random()}s linear`;
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 2000);
+      }
+    }
+
+    newProblem();
+  </script>
+</body>
+</html>
